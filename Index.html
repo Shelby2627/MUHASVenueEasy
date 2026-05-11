@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MUHAS VenueEase</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); min-height: 100vh; font-family: sans-serif; }
+        .glass-card { background: rgba(255, 255, 255, 0.98); border-radius: 1rem; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+    </style>
+</head>
+<body class="p-2 md:p-8">
+    <div id="app" class="max-w-6xl mx-auto"></div>
+
+    <script>
+        const VENUES = [
+            { id: 1, name: 'Lecture Hall 1', capacity: 150, location: 'Main Building', status: 'free' },
+            { id: 2, name: 'Lecture Hall 2', capacity: 150, location: 'Main Building', status: 'free' },
+            { id: 3, name: 'SR1 Surgery', capacity: 80, location: 'SPHSS Block', status: 'free' },
+            { id: 4, name: '24hrs Hall', capacity: 200, location: 'Training Center', status: 'free' }
+        ];
+
+        let state = {
+            currentUser: null,
+            venues: JSON.parse(localStorage.getItem('muhas_venues')) || VENUES,
+            crData: JSON.parse(localStorage.getItem('muhas_crData')) || []
+        };
+
+        function render() {
+            const app = document.getElementById('app');
+            if (!state.currentUser) {
+                app.innerHTML = `
+                    <div class="flex items-center justify-center min-h-[80vh]">
+                        <div class="glass-card w-full max-w-md p-8 space-y-6">
+                            <h1 class="text-3xl font-bold text-center text-blue-600">MUHAS VenueEase</h1>
+                            <div class="space-y-4">
+                                <input id="name" type="text" placeholder="Jina Kamili" class="w-full p-3 border rounded-lg">
+                                <input id="cls" type="text" placeholder="Darasa (mf. MD1)" class="w-full p-3 border rounded-lg">
+                                <button onclick="login()" class="w-full bg-blue-600 text-white py-3 rounded-lg font-bold">Ingia Kama CR</button>
+                            </div>
+                        </div>
+                    </div>`;
+            } else {
+                const cr = state.crData.find(c => c.id === state.currentUser.id) || state.currentUser;
+                app.innerHTML = `
+                    <div class="glass-card p-6">
+                        <div class="flex justify-between items-center border-b pb-4 mb-6">
+                            <h2 class="text-2xl font-bold">Habari, ${cr.name}</h2>
+                            <button onclick="location.reload()" class="bg-red-500 text-white px-4 py-2 rounded">Logout</button>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="bg-blue-50 p-4 rounded-lg">
+                                <h3 class="font-bold mb-4">Weka Booking</h3>
+                                ${cr.bookedVenue ? `<p class="text-green-600 font-bold">Umeshajihifadhia: ${cr.bookedVenue.name}</p>` : `
+                                <select id="vSelect" class="w-full p-2 mb-2 border rounded">
+                                    ${state.venues.filter(v => v.status === 'free').map(v => `<option value="${v.id}">${v.name}</option>`).join('')}
+                                </select>
+                                <button onclick="book()" class="w-full bg-green-600 text-white py-2 rounded">Thibitisha</button>`}
+                            </div>
+                            <div>
+                                <h3 class="font-bold mb-4">Hali ya Kumbi</h3>
+                                <div class="space-y-2">
+                                    ${state.venues.map(v => `<div class="p-2 border rounded flex justify-between ${v.status === 'free' ? 'bg-green-50' : 'bg-red-50'}">
+                                        <span>${v.name}</span><b>${v.status.toUpperCase()}</b>
+                                    </div>`).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+            }
+            lucide.createIcons();
+        }
+
+        window.login = () => {
+            const name = document.getElementById('name').value;
+            const cls = document.getElementById('cls').value;
+            if(name && cls) {
+                state.currentUser = { id: Date.now(), name, className: cls };
+                render();
+            }
+        };
+
+        window.book = () => {
+            const vId = parseInt(document.getElementById('vSelect').value);
+            const venue = state.venues.find(v => v.id === vId);
+            venue.status = 'occupied';
+            state.currentUser.bookedVenue = { name: venue.name };
+            localStorage.setItem('muhas_venues', JSON.stringify(state.venues));
+            render();
+        };
+
+        render();
+    </script>
+</body>
+</html>
